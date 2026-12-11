@@ -26,7 +26,8 @@ public class App {
         try {
             mainInner(args);
         } catch (Exception e) {
-            IO.println("Something went wrong: " + e.toString());
+            IO.println("Something went wrong.");
+            e.printStackTrace();
         }
     }
 }
