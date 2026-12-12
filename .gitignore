@@ -8,3 +8,5 @@ build
 .kotlin
 
 input_files/*.txt
+
+.vscode
