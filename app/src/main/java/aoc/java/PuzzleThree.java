@@ -36,7 +36,32 @@ public class PuzzleThree extends Puzzle {
 
     @Override
     protected String solvePartB() throws Exception {
-        // TODO Auto-generated method stub
-        return null;
+        long count = 0;
+        for (int x = 0; x < this.mapWidth; x++) {
+            for (int y = 0; y < this.mapHeight; y++) {
+                if (!isCorner(x, y)) {
+                    continue;
+                }
+                for (int rot = 0; x + rot < this.mapWidth; rot++) {
+                    for (int w = 1; x + w < this.mapWidth; w++) {
+                        int[][] cords = { { x + rot, y + w }, { x + w, y - rot }, { x + w + rot, y + w - rot } };
+                        boolean ok = true;
+                        for (int[] cord : cords) {
+                            int cordX = cord[0];
+                            int cordY = cord[1];
+                            if (cordX < 0 || cordX >= this.mapWidth || cordY < 0 || cordY >= this.mapHeight
+                                    || !isCorner(cordX, cordY)) {
+                                ok = false;
+                                break;
+                            }
+                        }
+                        if (ok) {
+                            count++;
+                        }
+                    }
+                }
+            }
+        }
+        return Long.toString(count);
     }
 }
