@@ -1,12 +1,15 @@
 package aoc.java;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 public class PuzzleSix extends Puzzle {
     static private class Connection {
@@ -35,6 +38,7 @@ public class PuzzleSix extends Puzzle {
 
     Set<Connection> plines;
     Set<Integer> nodes;
+    List<HashMap.Entry<Integer, Integer>> aResult;
 
     PuzzleSix(String src) {
         super(src);
@@ -94,14 +98,141 @@ public class PuzzleSix extends Puzzle {
             }
         }
         this.djikstra(reachableFromCorner);
-        var result = reachableFromCorner.entrySet().stream()
-                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue())).mapToInt(x -> x.getKey()).findFirst().getAsInt();
+        this.aResult = reachableFromCorner.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue())).toList();
+        var result = this.aResult.get(0).getKey();
         return Integer.toString(result);
+    }
+
+    private IntStream streamNeighbours(int node) {
+        return this.plines.stream().filter(tmp -> tmp.from == node).mapToInt(tmp -> tmp.to);
+    }
+
+    private int[] getRemainingNeighbours(int node, int[][] nodeIds) {
+        return streamNeighbours(node).filter(x -> {
+            for (var dima : nodeIds) {
+                for (var dimb : dima) {
+                    if (dimb == x)
+                        return false;
+                }
+            }
+            return true;
+        }).toArray();
+    }
+
+    private void fillColumns(int[][] nodeIds, int startNode) {
+        List<Integer> currentRow = new ArrayList<>(List.of(startNode));
+        nodeIds[0][0] = startNode;
+        for (int x = 1; x < nodeIds.length; x++) {
+            var neighbours = this.getRemainingNeighbours(currentRow.getLast(), nodeIds);
+            int neighbour = Arrays.stream(neighbours).filter(n -> this.streamNeighbours(n).count() < 4).findFirst()
+                    .getAsInt();
+            nodeIds[x][0] = neighbour;
+            currentRow.add(neighbour);
+        }
+        for (int y = 1; y < nodeIds.length; y++) {
+            for (int x = 0; x < nodeIds.length; x++) {
+                int node = currentRow.get(x);
+                int neighbour = this.getRemainingNeighbours(node, nodeIds)[0];
+                nodeIds[x][y] = neighbour;
+                currentRow.set(x, neighbour);
+            }
+        }
+    }
+
+    private String find2026(boolean cordSwap, int[][] nodeIds) {
+        for (int x = 0; x < nodeIds.length; x++) {
+            for (int y = 0; y < nodeIds.length; y++) {
+                if (nodeIds[x][y] == 2026) {
+
+                }
+            }
+        }
+        throw new IllegalStateException();
     }
 
     @Override
     protected String solvePartB() throws Exception {
-        // TODO Auto-generated method stub
-        return null;
+        int size = (int) Math.sqrt(this.nodes.size());
+        var nodeIds = new int[size][size];
+        for (int n : this.nodes) {
+            if (this.countConnected(n) == 2) {
+                this.fillColumns(nodeIds, n);
+                break;
+            }
+        }
+        int[][] cordsLocal = new int[3][0];
+        for (int x = 0; x < size; x++) {
+            for (int y = 0; y < size; y++) {
+                if (nodeIds[x][y] <= 3) {
+                    cordsLocal[nodeIds[x][y] - 1] = new int[] { x, y };
+                }
+            }
+        }
+        int[][] actCords = new int[][] { { 47, 30 }, { 29, 59 }, { 56, 35 } };
+        interface CordTransform {
+            int transform(int value);
+        }
+        CordTransform[] transforms = new CordTransform[] {
+                new CordTransform() {
+                    public int transform(int value) {
+                        return value;
+                    };
+                },
+                new CordTransform() {
+                    public int transform(int value) {
+                        return nodeIds.length - 1 - value;
+                    };
+                }
+        };
+        for (var flip : new boolean[] { true, false }) {
+            for (var t1 : transforms) {
+                for (var t2 : transforms) {
+                    int xoffset = 0;
+                    int yoffset = 0;
+                    boolean ready = false, valid = false, invalid = false;
+                    for (int twotimes = 0; twotimes < 2; twotimes++) {
+                        for (int x = 0; x < nodeIds.length; x++) {
+                            for (int y = 0; y < nodeIds.length; y++) {
+                                if (invalid) {
+                                    break;
+                                }
+                                int flippedx = x;
+                                int flippedy = y;
+                                if (flip) {
+                                    flippedx = y;
+                                    flippedy = x;
+                                }
+                                int realx = t1.transform(flippedx);
+                                int realy = t2.transform(flippedy);
+                                if (ready) {
+                                    realx += xoffset;
+                                    realy += yoffset;
+                                }
+                                if (nodeIds[x][y] == 2026 && valid) {
+                                    return Integer.toString(realx) + "," + Integer.toString(realy);
+                                }
+                                if (nodeIds[x][y] <= 3) {
+                                    int realxdst = actCords[nodeIds[x][y] - 1][0];
+                                    int realydst = actCords[nodeIds[x][y] - 1][1];
+                                    if (ready) {
+                                        if (realx == realxdst && realy == realydst) {
+                                            valid = true;
+                                        } else {
+                                            invalid = true;
+                                        }
+                                    } else {
+                                        xoffset = realxdst - realx;
+                                        yoffset = realydst - realy;
+                                        ready = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        throw new IllegalStateException();
     }
 }

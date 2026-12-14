@@ -8,11 +8,11 @@ abstract class Puzzle {
     }
 
     public final void solve() throws Exception {
-        IO.print("Solving part A ...");
+        IO.print("Solving part A ... ");
         String a = this.solvePartA();
         IO.println("done\nResult A: " + a);
 
-        IO.print("Solving part B...");
+        IO.print("Solving part B ... ");
         String b = this.solvePartB();
         IO.println("done\nResult B: " + b);
     }
