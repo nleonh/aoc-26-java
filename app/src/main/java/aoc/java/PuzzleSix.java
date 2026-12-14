@@ -140,17 +140,6 @@ public class PuzzleSix extends Puzzle {
         }
     }
 
-    private String find2026(boolean cordSwap, int[][] nodeIds) {
-        for (int x = 0; x < nodeIds.length; x++) {
-            for (int y = 0; y < nodeIds.length; y++) {
-                if (nodeIds[x][y] == 2026) {
-
-                }
-            }
-        }
-        throw new IllegalStateException();
-    }
-
     @Override
     protected String solvePartB() throws Exception {
         int size = (int) Math.sqrt(this.nodes.size());
