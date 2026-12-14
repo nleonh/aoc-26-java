@@ -15,6 +15,7 @@ public class App {
             case 3 -> puzzleClass = PuzzleThree.class;
             case 4 -> puzzleClass = PuzzleFour.class;
             case 5 -> puzzleClass = PuzzleFive.class;
+            case 6 -> puzzleClass = PuzzleSix.class;
             default -> throw new IllegalArgumentException("This puzzle is not yet solved.");
         }
         Puzzle puzzle = puzzleClass.getDeclaredConstructor(String.class).newInstance(fileContent);
